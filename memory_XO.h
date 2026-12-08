@@ -7,17 +7,12 @@
 #include <string>
 #include <vector>
 
-/**
- * Memory Tic-Tac-Toe board.
- * Same rules as XO, but every placed mark is hidden on screen.
- * The real symbols are stored in `board`; only get_display_matrix() hides them.
- */
+// Memory Board
 class MemoryBoard : public bgf::Board<char> {
 private:
     static constexpr char BLANK = ' ';
     static constexpr char HIDDEN = '?';
 
-    // True if symbol s has three in a row (used by is_win and by the reveal logic)
     bool has_line(char s) const;
 
 public:
@@ -31,13 +26,15 @@ public:
     std::unique_ptr<bgf::Board<char>> clone() const override;
     std::vector<bgf::Move<char>> get_valid_moves(char symbol) const override;
 
-    // Hides all marks while the game is running; reveals them when it ends
     std::vector<std::vector<char>> get_display_matrix() const override;
 };
 
+// Memory ConsoleUI
 class MemoryConsoleUI : public bgf::ConsoleUI<char> {
 public:
     MemoryConsoleUI();
+
+    void display_board_matrix(const std::vector<std::vector<char>>& matrix) const override;
 
     std::array<std::shared_ptr<bgf::Player<char>>, 2> setup_players() override;
     std::optional<bgf::Move<char>> get_human_move(const bgf::Player<char>& player) override;

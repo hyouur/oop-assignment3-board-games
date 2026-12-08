@@ -1,8 +1,9 @@
-#include "memory XO.h"
+#include "memory_XO.h"
 #include <iostream>
 #include <limits>
+#include <cstdlib>
 
-// ==================== MemoryBoard ====================
+// ==================== MemoryBoard ==================== //
 
 MemoryBoard::MemoryBoard()
     : bgf::Board<char>(3, 3, BLANK) {
@@ -12,8 +13,7 @@ bool MemoryBoard::update_board(const bgf::Move<char>& move) {
     int x = move.get_x();
     int y = move.get_y();
 
-    // Rejecting an occupied cell is part of the game: the player can't see it,
-    // so choosing an already-used cell is a "memory mistake" and they retry.
+    
     if (!in_bounds(x, y) || board[x][y] != BLANK) {
         return false;
     }
@@ -74,11 +74,11 @@ std::vector<bgf::Move<char>> MemoryBoard::get_valid_moves(char symbol) const {
 }
 
 std::vector<std::vector<char>> MemoryBoard::get_display_matrix() const {
-    // Once the game is over (someone has a line, or board is full) show the real board
+    
     bool over = has_line('X') || has_line('O') || n_moves == 9;
     if (over) return board;
 
-    // Otherwise hide every placed mark behind '?'
+    
     std::vector<std::vector<char>> shown = board;
     for (auto& row : shown) {
         for (auto& cell : row) {
@@ -94,13 +94,31 @@ MemoryConsoleUI::MemoryConsoleUI()
     : bgf::ConsoleUI<char>(3) {
 }
 
+void MemoryConsoleUI::display_board_matrix(const std::vector<std::vector<char>>& matrix) const {
+#ifdef _WIN32
+    std::system("cls");
+#else
+    std::cout << "\033[2J\033[3J\033[H" << std::flush;
+#endif
+    bgf::ConsoleUI<char>::display_board_matrix(matrix);
+}
+
 std::array<std::shared_ptr<bgf::Player<char>>, 2> MemoryConsoleUI::setup_players() {
     auto create_player = [this](const std::string& label, char symbol) -> std::shared_ptr<bgf::Player<char>> {
         std::string name = prompt_player_name(label);
-        bgf::PlayerType type = prompt_player_type(label);
 
-        // No dedicated smart AI for this group game: "Smart AI" falls back to a random player.
-        if (type == bgf::PlayerType::RANDOM || type == bgf::PlayerType::AI) {
+        std::cout << "Choose " << label << " type:\n"
+                  << "1. Human\n"
+                  << "2. Random Computer\n> ";
+        int choice = 0;
+        while (!(std::cin >> choice) || (choice != 1 && choice != 2)) {
+            std::cin.clear();
+            std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+            std::cout << "Invalid choice. Enter 1 or 2: ";
+        }
+
+       
+        if (choice == 2) {
             return std::make_shared<bgf::RandomPlayer<char>>(name, symbol);
         }
         return std::make_shared<bgf::Player<char>>(name, symbol, bgf::PlayerType::HUMAN);
