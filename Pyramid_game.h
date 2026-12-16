@@ -7,6 +7,7 @@
 #include <string>
 #include <vector>
 
+// Board
 class PyramidBoard : public bgf::Board<char> {
 private:
     static constexpr char BLANK = ' ';   // empty cell of the pyramid
