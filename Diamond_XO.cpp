@@ -75,9 +75,57 @@ std::vector<bgf::Move<char>> DiamondBoard::get_valid_moves(char symbol) const {
     return moves;
 }
 
+// بيرجّع حركة اتعملت (بيفضّي الخانة تاني) - الـ AI بيستخدمها بعد ما يجرب الحركة
+bool DiamondBoard::undo_move(const bgf::Move<char>& move) {
+    int x = move.get_x();
+    int y = move.get_y();
+
+    if (!in_diamond(x, y) || board[x][y] == EMPTY) return false;
+
+    board[x][y] = EMPTY;
+    n_moves--;
+    return true;
+}
+
+// بيعمل نسخة من البورد، عشان الـ AI يجرب عليها من غير ما يغيّر البورد الحقيقي
+std::unique_ptr<bgf::Board<char>> DiamondBoard::clone() const {
+    return std::make_unique<DiamondBoard>(*this);
+}
+
+// ---------------- Smart AI ----------------
+
+// بيدّي البورد نمرة من ناحية الـ AI:
+// كل خط (3 أو 4 خانات) فيه علامات الـ AI بس ومفهوش علامات الخصم = فرصة، فبنزود نقط
+// وكل خط فيه علامات الخصم بس = خطر، فبننقص نقط
+// وكل ما الخط يبقى فيه علامات أكتر بيبقى أهم (عشان كده بنربّع العدد)
+int DiamondAIPlayer::evaluate(const bgf::Board<char>& b) const {
+    const int dr[4] = { 0, 1, 1, 1 };
+    const int dc[4] = { 1, 0, 1, -1 };
+    char me = symbol, opp = opponent_symbol();
+    int score = 0;
+
+    for (int len = 3; len <= 4; len++)
+        for (int d = 0; d < 4; d++)
+            for (int r = 0; r < 5; r++)
+                for (int c = 0; c < 5; c++) {
+                    int mine = 0, theirs = 0;
+                    bool ok = true;
+                    for (int k = 0; k < len && ok; k++) {
+                        int x = r + k * dr[d], y = c + k * dc[d];
+                        if (!b.in_bounds(x, y) || b.get_cell(x, y) == ' ') ok = false; // الخط طالع برا المعيّن
+                        else if (b.get_cell(x, y) == me) mine++;
+                        else if (b.get_cell(x, y) == opp) theirs++;
+                    }
+                    if (!ok) continue;
+                    if (theirs == 0) score += mine * mine;
+                    if (mine == 0) score -= theirs * theirs;
+                }
+    return score;
+}
+
 // ---------------- Console UI ----------------
 
-// بيسأل عن اسم ونوع كل لاعب (Human أو Random) ويعمله
+// بيسأل عن اسم ونوع كل لاعب (Human أو Random أو Smart AI) ويعمله
 // اللاعب الأول X والتاني O
 std::array<std::shared_ptr<bgf::Player<char>>, 2> DiamondConsoleUI::setup_players() {
     std::array<std::shared_ptr<bgf::Player<char>>, 2> players;
@@ -87,18 +135,21 @@ std::array<std::shared_ptr<bgf::Player<char>>, 2> DiamondConsoleUI::setup_player
         std::string label = std::string("Player ") + symbols[i];
         std::string name = prompt_player_name(label);
 
-        std::cout << "Choose " << label << " type:\n1. Human\n2. Random Computer\n> ";
+        std::cout << "Choose " << label << " type:\n1. Human\n2. Random Computer\n3. Smart AI\n> ";
         int choice = 0;
-        while (!(std::cin >> choice) || (choice != 1 && choice != 2)) {
+        while (!(std::cin >> choice) || choice < 1 || choice > 3) {
             std::cin.clear();
             std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
-            std::cout << "Invalid choice. Enter 1 or 2: ";
+            std::cout << "Invalid choice. Enter 1, 2 or 3: ";
         }
 
         if (choice == 1)
             players[i] = std::make_shared<bgf::Player<char>>(name, symbols[i], bgf::PlayerType::HUMAN);
-        else
+        else if (choice == 2)
             players[i] = std::make_shared<bgf::RandomPlayer<char>>(name, symbols[i]);
+        else
+            // في Diamond الاحتمالات كتير، فالـ AI بيفكر 3 حركات قدام ويقيّم البورد بعدها (جربنا أعماق تانية والـ 3 كان أحسن)
+            players[i] = std::make_shared<DiamondAIPlayer>(name, symbols[i], 3);
     }
     return players;
 }
