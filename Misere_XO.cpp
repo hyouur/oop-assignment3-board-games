@@ -4,21 +4,19 @@
 #include <limits>
 #include <string>
 
-// بيعمل بورد 3x3 فاضية
 MisereBoard::MisereBoard() : bgf::Board<char>(3, 3, BLANK) {}
 
-// بيشوف هل الرمز s عامل 3 في خط (صف أو عمود أو قطر)
+// check لو s عامل 3 في خط
 bool MisereBoard::has_line(char s) const {
     for (int i = 0; i < 3; i++) {
-        if (board[i][0] == s && board[i][1] == s && board[i][2] == s) return true; // صف
-        if (board[0][i] == s && board[1][i] == s && board[2][i] == s) return true; // عمود
+        if (board[i][0] == s && board[i][1] == s && board[i][2] == s) return true;
+        if (board[0][i] == s && board[1][i] == s && board[2][i] == s) return true;
     }
-    if (board[0][0] == s && board[1][1] == s && board[2][2] == s) return true;     // القطر الرئيسي
-    if (board[0][2] == s && board[1][1] == s && board[2][0] == s) return true;     // القطر التاني
+    if (board[0][0] == s && board[1][1] == s && board[2][2] == s) return true; // diagonals
+    if (board[0][2] == s && board[1][1] == s && board[2][0] == s) return true;
     return false;
 }
 
-// بيحط العلامة لو الخانة جوه البورد وفاضية، غير كده بيرفض الحركة
 bool MisereBoard::update_board(const bgf::Move<char>& move) {
     int x = move.get_x();
     int y = move.get_y();
@@ -30,23 +28,22 @@ bool MisereBoard::update_board(const bgf::Move<char>& move) {
     return true;
 }
 
-// في اللعبة دي محدش بيكسب بإنه يعمل خط، فدايمًا false
-// والكسب بيحصل لما الخصم يخسر (الـ engine بيطلع اسم الخصم كسبان لما is_lose ترجع true)
+// محدش بيكسب بالخط هنا
+// الـ engine هو اللي بيكسّب الخصم لما is_lose ترجع true
 bool MisereBoard::is_win(const bgf::Player<char>&) const {
     return false;
 }
 
-// اللاعب بيخسر لو هو اللي عمل 3 في خط بعلامته
+// لو عمل خط بعلامته يخسر
 bool MisereBoard::is_lose(const bgf::Player<char>& player) const {
     return has_line(player.get_symbol());
 }
 
-// تعادل لو البورد اتملى (9 حركات) واللاعب ما عملش خط في آخر حركة
 bool MisereBoard::is_draw(const bgf::Player<char>& player) const {
     return n_moves == 9 && !is_lose(player);
 }
 
-// بيرجع كل الخانات الفاضية، والـ RandomPlayer بيختار منهم
+// الخانات الفاضية (للـ random وال ai)
 std::vector<bgf::Move<char>> MisereBoard::get_valid_moves(char symbol) const {
     std::vector<bgf::Move<char>> moves;
     for (int i = 0; i < 3; i++)
@@ -56,7 +53,7 @@ std::vector<bgf::Move<char>> MisereBoard::get_valid_moves(char symbol) const {
     return moves;
 }
 
-// بيرجّع حركة اتعملت (بيفضّي الخانة تاني) - الـ AI بيستخدمها بعد ما يجرب الحركة
+// بيلغي الحركة، الـ ai بيستخدمها
 bool MisereBoard::undo_move(const bgf::Move<char>& move) {
     int x = move.get_x();
     int y = move.get_y();
@@ -68,15 +65,13 @@ bool MisereBoard::undo_move(const bgf::Move<char>& move) {
     return true;
 }
 
-// بيعمل نسخة من البورد، عشان الـ AI يجرب عليها من غير ما يغيّر البورد الحقيقي
 std::unique_ptr<bgf::Board<char>> MisereBoard::clone() const {
     return std::make_unique<MisereBoard>(*this);
 }
 
-// ---------------- Console UI ----------------
+// UI
 
-// بيسأل عن اسم ونوع كل لاعب (Human أو Random أو Smart AI) ويعمله
-// اللاعب الأول X والتاني O
+// player 1 = X , player 2 = O
 std::array<std::shared_ptr<bgf::Player<char>>, 2> MisereConsoleUI::setup_players() {
     std::array<std::shared_ptr<bgf::Player<char>>, 2> players;
     const char symbols[2] = { 'X', 'O' };
@@ -98,14 +93,13 @@ std::array<std::shared_ptr<bgf::Player<char>>, 2> MisereConsoleUI::setup_players
         else if (choice == 2)
             players[i] = std::make_shared<bgf::RandomPlayer<char>>(name, symbols[i]);
         else
-            // في Misere البورد صغير، فالـ AI بيحسب كل الاحتمالات لحد آخر اللعبة (عمق 9)
+            // depth 9 يعني بيحسب لحد آخر اللعبة
             players[i] = std::make_shared<MinimaxPlayer>(name, symbols[i], 9);
     }
     return players;
 }
 
-// بيقرا الصف والعمود من اللاعب
-// لو كتب حروف بدل أرقام بنرجع nullopt والـ engine هيقوله Invalid move ويسأله تاني
+// لو كتب حروف بنرجع nullopt والـ engine يقوله invalid
 std::optional<bgf::Move<char>> MisereConsoleUI::get_human_move(const bgf::Player<char>& player) {
     int x, y;
     std::cout << player.get_name() << " (" << player.get_symbol()
