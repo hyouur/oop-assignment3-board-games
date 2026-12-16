@@ -4,7 +4,7 @@
 #include <limits>
 #include <string>
 
-// بيعمل بورد 5x5 كلها برا المعيّن، وبعدين يعلّم خانات المعيّن إنها فاضية
+// كله برا المعين الأول وبعدين نفضّي خانات المعين
 DiamondBoard::DiamondBoard() : bgf::Board<char>(5, 5, OUTSIDE) {
     for (int i = 0; i < 5; i++)
         for (int j = 0; j < 5; j++)
@@ -12,15 +12,12 @@ DiamondBoard::DiamondBoard() : bgf::Board<char>(5, 5, OUTSIDE) {
                 board[i][j] = EMPTY;
 }
 
-// الخانة جوه المعيّن لو بُعدها عن النص (2,2) مش أكتر من 2
-// يعني: |صف - 2| + |عمود - 2| <= 2
-// لو شكل المعيّن في الأساينمنت مختلف، ده السطر الوحيد اللي يتغير
+// جوه المعين لو |r-2| + |c-2| <= 2
 bool DiamondBoard::in_diamond(int r, int c) const {
     return in_bounds(r, c) && std::abs(r - 2) + std::abs(c - 2) <= 2;
 }
 
-// بيدوّر على خط طوله len من الرمز s في اتجاه واحد (dr, dc)
-// بيجرب يبدأ الخط من كل خانة، ولازم كل خانات الخط تكون جوه المعيّن وفيها s
+// فيه خط طوله len في الاتجاه (dr, dc)؟
 bool DiamondBoard::has_line(char s, int len, int dr, int dc) const {
     for (int r = 0; r < 5; r++) {
         for (int c = 0; c < 5; c++) {
@@ -33,7 +30,6 @@ bool DiamondBoard::has_line(char s, int len, int dr, int dc) const {
     return false;
 }
 
-// بيحط العلامة لو الخانة جوه المعيّن وفاضية، غير كده بيرفض الحركة
 bool DiamondBoard::update_board(const bgf::Move<char>& move) {
     int x = move.get_x();
     int y = move.get_y();
@@ -45,9 +41,8 @@ bool DiamondBoard::update_board(const bgf::Move<char>& move) {
     return true;
 }
 
-// الاتجاهات الأربعة: أفقي، رأسي، قطر، قطر تاني
-// بنجرب كل اتجاهين مختلفين: خط 3 في واحد منهم وخط 4 في التاني
-// (لازم مختلفين، عشان خط الـ 4 جواه أصلًا خط 3 في نفس الاتجاه)
+// 4 اتجاهات: أفقي رأسي وقطرين
+// a != b عشان خط ال 4 فيه خط 3 في نفس الاتجاه
 bool DiamondBoard::is_win(const bgf::Player<char>& player) const {
     const int dr[4] = { 0, 1, 1, 1 };
     const int dc[4] = { 1, 0, 1, -1 };
@@ -60,12 +55,10 @@ bool DiamondBoard::is_win(const bgf::Player<char>& player) const {
     return false;
 }
 
-// تعادل لو كل الـ 13 خانة اتملوا ومحدش كسب
 bool DiamondBoard::is_draw(const bgf::Player<char>& player) const {
     return n_moves == CELLS && !is_win(player);
 }
 
-// بيرجع كل خانات المعيّن الفاضية، والـ RandomPlayer بيختار منهم
 std::vector<bgf::Move<char>> DiamondBoard::get_valid_moves(char symbol) const {
     std::vector<bgf::Move<char>> moves;
     for (int i = 0; i < 5; i++)
@@ -75,7 +68,7 @@ std::vector<bgf::Move<char>> DiamondBoard::get_valid_moves(char symbol) const {
     return moves;
 }
 
-// بيرجّع حركة اتعملت (بيفضّي الخانة تاني) - الـ AI بيستخدمها بعد ما يجرب الحركة
+// بيلغي الحركة، الـ ai بيستخدمها
 bool DiamondBoard::undo_move(const bgf::Move<char>& move) {
     int x = move.get_x();
     int y = move.get_y();
@@ -87,17 +80,14 @@ bool DiamondBoard::undo_move(const bgf::Move<char>& move) {
     return true;
 }
 
-// بيعمل نسخة من البورد، عشان الـ AI يجرب عليها من غير ما يغيّر البورد الحقيقي
 std::unique_ptr<bgf::Board<char>> DiamondBoard::clone() const {
     return std::make_unique<DiamondBoard>(*this);
 }
 
-// ---------------- Smart AI ----------------
+// AI
 
-// بيدّي البورد نمرة من ناحية الـ AI:
-// كل خط (3 أو 4 خانات) فيه علامات الـ AI بس ومفهوش علامات الخصم = فرصة، فبنزود نقط
-// وكل خط فيه علامات الخصم بس = خطر، فبننقص نقط
-// وكل ما الخط يبقى فيه علامات أكتر بيبقى أهم (عشان كده بنربّع العدد)
+// تقييم البورد: كل خط مفتوح ليا بيزود وكل خط مفتوح للخصم بينقص
+// بنربع العدد عشان الخط اللي فيه علامات أكتر أهم
 int DiamondAIPlayer::evaluate(const bgf::Board<char>& b) const {
     const int dr[4] = { 0, 1, 1, 1 };
     const int dc[4] = { 1, 0, 1, -1 };
@@ -112,7 +102,7 @@ int DiamondAIPlayer::evaluate(const bgf::Board<char>& b) const {
                     bool ok = true;
                     for (int k = 0; k < len && ok; k++) {
                         int x = r + k * dr[d], y = c + k * dc[d];
-                        if (!b.in_bounds(x, y) || b.get_cell(x, y) == ' ') ok = false; // الخط طالع برا المعيّن
+                        if (!b.in_bounds(x, y) || b.get_cell(x, y) == ' ') ok = false;
                         else if (b.get_cell(x, y) == me) mine++;
                         else if (b.get_cell(x, y) == opp) theirs++;
                     }
@@ -123,10 +113,9 @@ int DiamondAIPlayer::evaluate(const bgf::Board<char>& b) const {
     return score;
 }
 
-// ---------------- Console UI ----------------
+// UI
 
-// بيسأل عن اسم ونوع كل لاعب (Human أو Random أو Smart AI) ويعمله
-// اللاعب الأول X والتاني O
+// player 1 = X , player 2 = O
 std::array<std::shared_ptr<bgf::Player<char>>, 2> DiamondConsoleUI::setup_players() {
     std::array<std::shared_ptr<bgf::Player<char>>, 2> players;
     const char symbols[2] = { 'X', 'O' };
@@ -148,14 +137,13 @@ std::array<std::shared_ptr<bgf::Player<char>>, 2> DiamondConsoleUI::setup_player
         else if (choice == 2)
             players[i] = std::make_shared<bgf::RandomPlayer<char>>(name, symbols[i]);
         else
-            // في Diamond الاحتمالات كتير، فالـ AI بيفكر 3 حركات قدام ويقيّم البورد بعدها (جربنا أعماق تانية والـ 3 كان أحسن)
+            // depth 3 كان أحسن من 4 و 5 لما جربت
             players[i] = std::make_shared<DiamondAIPlayer>(name, symbols[i], 3);
     }
     return players;
 }
 
-// بيقرا الصف والعمود من اللاعب (الخانات اللي فيها '.' بس هي اللي ينفع تتلعب)
-// لو كتب حروف بدل أرقام بنرجع nullopt والـ engine هيقوله Invalid move ويسأله تاني
+// لو كتب حروف بنرجع nullopt والـ engine يقوله invalid
 std::optional<bgf::Move<char>> DiamondConsoleUI::get_human_move(const bgf::Player<char>& player) {
     int x, y;
     std::cout << player.get_name() << " (" << player.get_symbol()
