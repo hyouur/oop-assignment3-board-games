@@ -1,0 +1,54 @@
+#pragma once
+
+#include "BoardGame_Framework.h"
+#include <array>
+#include <memory>
+#include <optional>
+#include <string>
+#include <vector>
+
+class PyramidBoard : public bgf::Board<char> {
+private:
+    static constexpr char BLANK = ' ';   // empty cell of the pyramid
+    static constexpr char OUTSIDE = '#'; // grid cell that is not part of the pyramid
+
+    bool has_line(char s) const;
+
+public:
+    PyramidBoard();
+
+    bool update_board(const bgf::Move<char>& move) override;
+    bool undo_move(const bgf::Move<char>& move) override;
+    bool is_win(const bgf::Player<char>& player) const override;
+    bool is_draw(const bgf::Player<char>& player) const override;
+
+    std::unique_ptr<bgf::Board<char>> clone() const override;
+    std::vector<bgf::Move<char>> get_valid_moves(char symbol) const override;
+};
+
+// Smart AI: Minimax
+// Using Claude
+class PyramidMinimaxPlayer : public bgf::Player<char> {
+private:
+    char opponent_symbol() const;
+
+    int minimax(bgf::Board<char>& b, int depth, bool my_turn) const;
+
+public:
+    PyramidMinimaxPlayer(std::string name, char symbol);
+
+    std::optional<bgf::Move<char>> choose_move() override;
+};
+
+// Console UI
+class PyramidConsoleUI : public bgf::ConsoleUI<char> {
+private:
+    std::shared_ptr<bgf::Player<char>> make_player(const std::string& label, char symbol);
+
+public:
+    PyramidConsoleUI();
+
+    void display_board_matrix(const std::vector<std::vector<char>>& matrix) const override;
+    std::array<std::shared_ptr<bgf::Player<char>>, 2> setup_players() override;
+    std::optional<bgf::Move<char>> get_human_move(const bgf::Player<char>& player) override;
+};
