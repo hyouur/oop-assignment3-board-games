@@ -96,6 +96,10 @@ bool FiveBoard::is_win(const bgf::Player<char>& player) const {
     char other = player.get_symbol() == 'X' ? 'O' : 'X';
     return n_moves == 24 && score(player.get_symbol()) > score(other);
 }
+bool FiveBoard::is_lose(const bgf::Player<char>& player) const {
+    char other = player.get_symbol() == 'X' ? 'O' : 'X';
+    return n_moves == 24 && score(other) > score(player.get_symbol());
+}
 bool FiveBoard::is_draw(const bgf::Player<char>&) const {
     return n_moves == 24 && score('X') == score('O');
 }
