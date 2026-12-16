@@ -1,124 +1,141 @@
-
 #include "BoardGame_Framework.h"
-<<<<<<< HEAD
-#include "Numerical_XO.h"
-#include "memory_XO.h"
-
-=======
 #include "XO_Game.h"
-#include "memory XO.h"
-#include "5 x 5 Tic Tac Toe.h"
-#include "word XO.h"
->>>>>>> 6c8307d (hassan's games)
+#include "SUS_Game.h"
+#include "FourInRow_Game.h"
+#include "5x5_game.h"
+#include "Word_game.h"
+#include "Misere_XO.h"
+#include "Diamond_XO.h"
+#include "FourByFour_game.h"
+#include "Pyramid_game.h"
+#include "Numerical_XO.h"
+#include "Infinity_game.h"
+#include "memory_XO.h"
 #include <iostream>
 #include <limits>
 #include <memory>
 using namespace std;
 
-<<<<<<< HEAD
 template <typename T, typename BoardType, typename UIType>
 void play_game() {
-    auto board = std::make_shared<BoardType>();
-    auto ui = std::make_shared<UIType>();
-=======
-// Classic X-O (3x3)
-void play_xo() {
-    auto ui = make_shared<XOConsoleUI>();
-    auto board = make_shared<XOBoard>();
->>>>>>> 6c8307d (hassan's games)
+    auto board = make_shared<BoardType>();
+    auto ui = make_shared<UIType>();
     auto players = ui->setup_players();
 
     bgf::GameEngine<T> engine(board, players, ui);
     engine.run();
 }
 
-<<<<<<< HEAD
-int read_menu_choice() {
-    std::cout << "\n===== Board Games =====\n"
-              << "1. Numerical Tic-Tac-Toe\n"
-              << "2. Memory Tic-Tac-Toe\n"
-              << "0. Exit\n> ";
-=======
-// Memory Tic-Tac-Toe (marks are hidden after placing)
-void play_memory() {
-    auto ui = make_shared<MemoryConsoleUI>();
-    auto board = make_shared<MemoryBoard>();
+void play_sus() {
+    auto board = make_shared<SUSBoard>();
+    auto ui = make_shared<SUSConsoleUI>(board.get());
     auto players = ui->setup_players();
->>>>>>> 6c8307d (hassan's games)
 
-    int choice = 0;
-    while (!(std::cin >> choice) || choice < 0 || choice > 2) {
-        if (std::cin.eof()) return 0; 
-        std::cin.clear();
-        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
-        std::cout << "Invalid choice. Enter 0, 1 or 2: ";
+    bgf::GameEngine<char> engine(board, players, ui);
+    engine.run();
+}
+
+void play_four_in_row() {
+    auto board = make_shared<FourInRowBoard>();
+    auto ui = make_shared<FourInRowConsoleUI>(board.get());
+    auto players = ui->setup_players();
+
+    bgf::GameEngine<char> engine(board, players, ui);
+    engine.run();
+}
+
+void play_five_by_five() {
+    play_game<char, FiveBoard, FiveUI>();
+}
+
+void play_word() {
+    play_game<char, WordBoard, WordUI>();
+}
+
+void play_misere() {
+    play_game<char, MisereBoard, MisereConsoleUI>();
+}
+
+void play_diamond() {
+    play_game<char, DiamondBoard, DiamondConsoleUI>();
+}
+
+void play_four_by_four() {
+    play_game<char, FourByFourBoard, FourByFourConsoleUI>();
+}
+
+void play_pyramid() {
+    play_game<char, PyramidBoard, PyramidConsoleUI>();
+}
+
+void play_numerical() {
+    play_game<int, NumericalBoard, NumericalConsoleUI>();
+}
+
+void play_infinity() {
+    play_game<char, InfinityBoard, InfinityConsoleUI>();
+}
+
+void play_memory() {
+    play_game<char, MemoryBoard, MemoryConsoleUI>();
+}
+
+void play_xo() {
+    play_game<char, XOBoard, XOConsoleUI>();
+}
+
+void print_menu() {
+    cout << "\n==============================\n"
+         << "        Board Games Menu\n"
+         << "==============================\n"
+         << " 1. SUS\n"
+         << " 2. Four-in-a-row\n"
+         << " 3. 5 x 5 Tic Tac Toe\n"
+         << " 4. Word Tic-Tac-Toe\n"
+         << " 5. Misere Tic Tac Toe\n"
+         << " 6. Diamond Tic-Tac-Toe\n"
+         << " 7. 4 x 4 Tic-Tac-Toe\n"
+         << " 8. Pyramid Tic-Tac-Toe\n"
+         << " 9. Numerical Tic-Tac-Toe\n"
+         << "10. Infinity Tic-Tac-Toe\n"
+         << "11. Memory Tic-Tac-Toe\n"
+         << "12. Classic X-O\n"
+         << " 0. Exit\n"
+         << "Choose a game: ";
+}
+
+int read_choice() {
+    int choice;
+    while (!(cin >> choice) || choice < 0 || choice > 12) {
+        if (cin.eof()) return 0;
+        cin.clear();
+        cin.ignore(numeric_limits<streamsize>::max(), '\n');
+        cout << "Invalid choice. Enter a number from 0 to 12: ";
     }
     return choice;
-}
-void play_FiveByFive(){
-    auto ui = make_shared<FiveUI>();
-    auto board = make_shared<FiveBoard>();
-    auto players = ui->setup_players();
-
-    bgf::GameEngine<char> game(board, players, ui);
-    game.run();
-}
-void play_wordXO(){
-    auto ui = make_shared<WordUI>();
-    auto board = make_shared<WordBoard>();
-    auto players = ui->setup_players();
-
-    bgf::GameEngine<char> game(board, players, ui);
-    game.run();
-
 }
 
 int main() {
     while (true) {
-<<<<<<< HEAD
-        switch (read_menu_choice()) {
-=======
-        cout << "\n==============================\n"
-            << "   Board Games Menu\n"
-            << "==============================\n"
-            << "1. Classic X-O (3x3)\n"
-            << "2. Memory Tic-Tac-Toe\n"
-            << "3. 5*5 XO\n"
-            << "4. word XO\n"
-            << "0. Exit\n"
-            << "Choose a game: ";
-
-        int choice;
-        if (!(cin >> choice)) {
-            cin.clear();
-            cin.ignore(numeric_limits<streamsize>::max(), '\n');
-            continue;
-        }
-
-        if (choice == 0) break;
+        print_menu();
+        int choice = read_choice();
 
         switch (choice) {
->>>>>>> 6c8307d (hassan's games)
-        case 1:
-            play_game<int, NumericalBoard, NumericalConsoleUI>();
-            break;
-        case 2:
-            play_game<char, MemoryBoard, MemoryConsoleUI>();
-            break;
-        case 3:
-            play_FiveByFive();
-            break;
-        case 4:
-            play_wordXO();
-            break;
-        default:
-<<<<<<< HEAD
-            std::cout << "Goodbye!\n";
+        case 1: play_sus(); break;
+        case 2: play_four_in_row(); break;
+        case 3: play_five_by_five(); break;
+        case 4: play_word(); break;
+        case 5: play_misere(); break;
+        case 6: play_diamond(); break;
+        case 7: play_four_by_four(); break;
+        case 8: play_pyramid(); break;
+        case 9: play_numerical(); break;
+        case 10: play_infinity(); break;
+        case 11: play_memory(); break;
+        case 12: play_xo(); break;
+        case 0:
+            cout << "Goodbye!\n";
             return 0;
-=======
-            cout << "Invalid choice. Try again.\n";
-            break;
->>>>>>> 6c8307d (hassan's games)
         }
     }
 }
