@@ -1,9 +1,11 @@
 #pragma once
 
 #include "BoardGame_Framework.h"
+#include "Minimax_AI.h"
 #include <array>
 #include <memory>
 #include <optional>
+#include <string>
 #include <vector>
 
 // Diamond Tic-Tac-Toe (لعبة رقم 6)
@@ -33,6 +35,21 @@ public:
     bool is_win(const bgf::Player<char>& player) const override;
     bool is_draw(const bgf::Player<char>& player) const override;
     std::vector<bgf::Move<char>> get_valid_moves(char symbol) const override;
+
+    // محتاجينهم عشان الـ Smart AI
+    bool undo_move(const bgf::Move<char>& move) override;
+    std::unique_ptr<bgf::Board<char>> clone() const override;
+};
+
+// Smart AI مخصوص لـ Diamond: نفس الـ Minimax بس بتقييم أذكى للبورد
+// (من غيره الـ AI كان بيعرف يمنع الخسارة بس، ومش بيعرف يخطط للكسب)
+class DiamondAIPlayer : public MinimaxPlayer {
+protected:
+    int evaluate(const bgf::Board<char>& b) const override;
+
+public:
+    DiamondAIPlayer(std::string name, char symbol, int max_depth)
+        : MinimaxPlayer(name, symbol, max_depth) {}
 };
 
 class DiamondConsoleUI : public bgf::ConsoleUI<char> {
