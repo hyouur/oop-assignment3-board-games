@@ -1,4 +1,4 @@
-#include "word XO.h"
+#include "Word_game.h"
 #include <algorithm>
 #include <cctype>
 #include <cstdlib>

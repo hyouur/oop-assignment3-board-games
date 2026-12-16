@@ -1,4 +1,4 @@
-#include "5 x 5 Tic Tac Toe.h"
+#include "5x5_game.h"
 #include <algorithm>
 #include <iostream>
 #include <limits>
