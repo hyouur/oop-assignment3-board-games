@@ -6,9 +6,8 @@
 #include <optional>
 #include <vector>
 
-// Misere Tic-Tac-Toe (لعبة رقم 5)
-// زي XO العادية بالظبط بس بالعكس: اللي يكمّل 3 علامات بتوعه في خط واحد هو اللي بيخسر
-// ولو البورد اتملى ومحدش عمل خط يبقى تعادل
+// Misere tic tac toe - game 5
+// زي xo بس اللي يعمل 3 ورا بعض يخسر
 class MisereBoard : public bgf::Board<char> {
 private:
     static constexpr char BLANK = ' ';
@@ -24,7 +23,7 @@ public:
     bool is_draw(const bgf::Player<char>& player) const override;
     std::vector<bgf::Move<char>> get_valid_moves(char symbol) const override;
 
-    // محتاجينهم عشان الـ Smart AI
+    // for the ai
     bool undo_move(const bgf::Move<char>& move) override;
     std::unique_ptr<bgf::Board<char>> clone() const override;
 };
