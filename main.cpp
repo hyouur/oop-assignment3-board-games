@@ -10,6 +10,7 @@
 #include "Pyramid_game.h"
 #include "Numerical_XO.h"
 #include "Infinity_game.h"
+#include "memory_XO.h"
 #include <iostream>
 #include <limits>
 #include <memory>
@@ -75,6 +76,10 @@ void play_infinity() {
     play_game<char, InfinityBoard, InfinityConsoleUI>();
 }
 
+void play_memory() {
+    play_game<char, MemoryBoard, MemoryConsoleUI>();
+}
+
 void play_xo() {
     play_game<char, XOBoard, XOConsoleUI>();
 }
@@ -93,7 +98,8 @@ void print_menu() {
          << " 8. Pyramid Tic-Tac-Toe\n"
          << " 9. Numerical Tic-Tac-Toe\n"
          << "10. Infinity Tic-Tac-Toe\n"
-         << "11. Classic X-O\n"
+         << "11. Memory Tic-Tac-Toe\n"
+         << "12. Classic X-O\n"
          << " 0. Exit\n"
          << "Choose a game: ";
 }
@@ -125,7 +131,8 @@ int main() {
         case 8: play_pyramid(); break;
         case 9: play_numerical(); break;
         case 10: play_infinity(); break;
-        case 11: play_xo(); break;
+        case 11: play_memory(); break;
+        case 12: play_xo(); break;
         case 0:
             cout << "Goodbye!\n";
             return 0;
