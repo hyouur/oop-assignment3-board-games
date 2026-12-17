@@ -1,0 +1,8 @@
+<RCC>
+  <qresource prefix="/">
+    <file>fonts/BlinkDisplay.ttf</file>
+    <file>fonts/IBMPlexSansArabic-Regular.ttf</file>
+    <file>fonts/IBMPlexSansArabic-SemiBold.ttf</file>
+    <file alias="dic.txt">../../dic.txt</file>
+  </qresource>
+</RCC>
